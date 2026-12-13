@@ -1,0 +1,6 @@
+.venv
+media
+staticfiles
+.env
+__pycache__
+.pytest_cache

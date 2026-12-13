@@ -1,0 +1,35 @@
+# Local stack: PostGIS + Redis + API.  Usage: docker compose up --build
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: musharaka
+      POSTGRES_USER: musharaka
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-musharaka-dev}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U musharaka"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  api:
+    build: ./backend
+    env_file: [./backend/.env.example]
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:-musharaka-dev}
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_ALLOWED_HOSTS: "*"
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    volumes: [media:/app/media]
+
+volumes:
+  pgdata:
+  media:

@@ -5,7 +5,8 @@ All demo accounts share the password in ``DEMO_PASSWORD`` (default below).
 
 import os
 
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from apps.accounts.models import OrganizationProfile, PharmacyProfile, User
@@ -37,6 +38,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if not settings.DEBUG and "DEMO_PASSWORD" not in os.environ:
+            raise CommandError("Set DEMO_PASSWORD before seeding demo accounts outside development.")
         for name, icon, review in CATEGORIES:
             Category.objects.get_or_create(name=name, defaults={"icon": icon, "requires_review": review})
 
